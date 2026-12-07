@@ -109,6 +109,13 @@ The data for all three players was verified to be present in the ```train.jsonl`
 
 This project was initially attempted with the mistralai/Mistral-7B-Instruct-v0.2 model, but it was unable to correctly answer the questions.  Suspecting an issue with the training data format, several variations were attempted.  To aid in debugging and provide more visibility into the process, the MLX LM [```lora.py``` source code](https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/lora.py) was used directly instead of the command-line tool.  Unfortunately no successful outcomes were achieved, resulting in the change to the microsoft/Phi-3.5-mini-instruct model.  The training data format continues to be the primary suspected cause of the issue. 
 
+## What I'd do in production
+
+- **Evals:** score the adapter against a held-out set of facts, plus a regression set of general prompts, so a gain on new facts can't hide a loss elsewhere. The Rome Odunze miss shows why spot checks aren't enough.
+- **Right tool for the data:** fine-tuning suits stable style or domain behavior. For facts that change weekly, retrieval or tool access is cheaper to keep current, so I'd fine-tune only where the eval shows retrieval falls short.
+- **Cost:** compare LoRA and QLoRA on training time, memory and eval score, and version each adapter with its data and hyperparameters so results are reproducible.
+- **Security and data:** check training data for personal or confidential content before training, since anything trained in can be extracted from the model later.
+
 ## Conclusion and Future Work
 
 This was an interesting project that I think clearly demonstrates the capability of LoRA fine-tuning to add new data to an LLM.
